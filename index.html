@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FBR Digital Invoicing API Portal | PRAL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600&family=Sora:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- Navigation -->
+<nav class="navbar" id="navbar">
+  <div class="nav-container">
+    <div class="nav-brand">
+      <div class="brand-logos">
+        <div class="brand-logo pral-logo">PRAL</div>
+        <div class="brand-divider"></div>
+        <div class="brand-logo fbr-logo">FBR</div>
+      </div>
+      <div class="brand-text">
+        <span class="brand-title">Digital Invoicing</span>
+        <span class="brand-sub">API Portal v1.12</span>
+      </div>
+    </div>
+    <div class="nav-links">
+      <a href="#overview" class="nav-link">Overview</a>
+      <a href="#authentication" class="nav-link">Auth</a>
+      <a href="#endpoints" class="nav-link">Endpoints</a>
+      <a href="#reference" class="nav-link">Reference</a>
+      <a href="#scenarios" class="nav-link">Scenarios</a>
+      <a href="#errors" class="nav-link">Errors</a>
+      <a href="#sandbox" class="nav-link nav-cta">Try Sandbox</a>
+      <button class="nav-link nav-cta login-btn" id="loginBtn" onclick="showLoginModal()">Login</button>
+      <button class="nav-link nav-cta logout-btn hidden" id="logoutBtn" onclick="logout()">Logout</button>
+    </div>
+    <button class="hamburger" id="hamburger">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+  <div class="nav-mobile" id="navMobile">
+    <a href="#overview">Overview</a>
+    <a href="#authentication">Authentication</a>
+    <a href="#endpoints">Endpoints</a>
+    <a href="#reference">Reference APIs</a>
+    <a href="#scenarios">Scenarios</a>
+    <a href="#errors">Error Codes</a>
+    <a href="#sandbox">Sandbox Tester</a>
+    <a href="#" onclick="showLoginModal()" id="mobileLogin">Login</a>
+    <a href="#" onclick="logout()" id="mobileLogout" class="hidden">Logout</a>
+  </div>
+</nav>
+
+<!-- Login Modal -->
+<div class="modal" id="loginModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>Login to FBR API Portal</h3>
+      <span class="close" onclick="closeLoginModal()">&times;</span>
+    </div>
+    <div class="modal-body">
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label for="loginBearerToken">Bearer Token</label>
+          <input type="text" id="loginBearerToken" placeholder="Optional if FBR_API_TOKEN is configured on the server" class="form-input">
+        </div>
+        <div class="form-group">
+          <label for="loginEmail">Email</label>
+          <input type="email" id="loginEmail" placeholder="you@company.com" required class="form-input">
+        </div>
+        <div class="form-group">
+          <label for="ntnCnic">NTN/CNIC (Optional)</label>
+          <input type="text" id="ntnCnic" placeholder="Your NTN or CNIC number" class="form-input">
+        </div>
+        <button type="submit" class="btn-primary">Login</button>
+      </form>
+      <div id="loginError" class="error-message hidden"></div>
+      <div class="login-info">
+        <p><strong>Note:</strong> Your Bearer token will be validated against the FBR API to ensure authenticity.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Hero -->
+<section class="hero" id="overview">
+  <div class="hero-bg">
+    <div class="grid-lines"></div>
+    <div class="hero-glow"></div>
+  </div>
+  <div class="hero-container">
+    <div class="hero-badge">
+      <span class="badge-dot"></span>
+      Version 1.12 — Updated July 24, 2025
+    </div>
+    <h1 class="hero-title">
+      FBR Digital Invoicing<br>
+      <span class="hero-accent">API Documentation</span>
+    </h1>
+    <p class="hero-desc">
+      Technical specification for integrating your ERP or accounting system with FBR's Digital Invoicing System. Submit, validate, and manage digital invoices in real-time.
+    </p>
+    <div class="hero-actions">
+      <a href="#sandbox" class="btn-primary">Launch Sandbox Tester</a>
+      <a href="#endpoints" class="btn-secondary">View Endpoints</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat">
+        <span class="stat-num">2</span>
+        <span class="stat-label">Core APIs</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">12</span>
+        <span class="stat-label">Reference APIs</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">28</span>
+        <span class="stat-label">Test Scenarios</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">5yr</span>
+        <span class="stat-label">Token Validity</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- How It Works -->
+<section class="section flow-section">
+  <div class="container">
+    <div class="section-label">Integration Flow</div>
+    <h2 class="section-title">Invoice Focalization Process</h2>
+    <div class="flow-steps">
+      <div class="flow-step">
+        <div class="step-num">01</div>
+        <div class="step-icon">🏢</div>
+        <h3>Register ERP</h3>
+        <p>Register your ERP or equivalent software in the FBR system to get your security token.</p>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">
+        <div class="step-num">02</div>
+        <div class="step-icon">🔐</div>
+        <h3>Get Token</h3>
+        <p>PRAL issues a Bearer token valid for 5 years to authenticate all API calls.</p>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">
+        <div class="step-num">03</div>
+        <div class="step-icon">📤</div>
+        <h3>Post Invoice</h3>
+        <p>Send invoice data in real-time via the postinvoicedata API endpoint.</p>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">
+        <div class="step-num">04</div>
+        <div class="step-icon">✅</div>
+        <h3>Get Invoice No.</h3>
+        <p>FBR digitally signs, encrypts, stores data and returns a fiscal invoice number.</p>
+      </div>
+    </div>
+    <div class="base-url-box">
+      <span class="url-label">Base Gateway URL</span>
+      <code class="url-code">https://gw.fbr.gov.pk</code>
+      <span class="env-badge sandbox">Sandbox: _sb suffix</span>
+      <span class="env-badge prod">Production: No suffix</span>
+    </div>
+  </div>
+</section>
+
+<!-- Authentication -->
+<section class="section auth-section" id="authentication">
+  <div class="container">
+    <div class="section-label">Security</div>
+    <h2 class="section-title">Authentication</h2>
+    <div class="auth-grid">
+      <div class="auth-info">
+        <p class="auth-desc">Access to this portal requires user authentication. Please login using your credentials to access the documentation and sandbox tester.</p>
+        <p class="auth-desc">The FBR API itself is secured and requires a Bearer token passed in the <code>Authorization</code> header of every request. The token is issued by PRAL and has a validity of <strong>5 years</strong>.</p>
+        <div class="auth-rules">
+          <div class="rule">
+            <div class="rule-icon">🔐</div>
+            <div>
+              <strong>Portal Access</strong>
+              <p>Login required to access documentation and testing tools.</p>
+            </div>
+          </div>
+          <div class="rule">
+            <div class="rule-icon">🔑</div>
+            <div>
+              <strong>API Token</strong>
+              <p>Issued by PRAL along with all API URLs during registration.</p>
+            </div>
+          </div>
+          <div class="rule">
+            <div class="rule-icon">⏱️</div>
+            <div>
+              <strong>Token Validity</strong>
+              <p>5 years. Request renewal before expiry — new token issued automatically.</p>
+            </div>
+          </div>
+          <div class="rule">
+            <div class="rule-icon">🔀</div>
+            <div>
+              <strong>Routing</strong>
+              <p>Sandbox vs Production routing is determined by which token you use — same URLs.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="auth-code">
+        <div class="code-header">
+          <span class="code-title">Request Header</span>
+          <button class="copy-btn" onclick="copyCode('auth-snippet')">Copy</button>
+        </div>
+        <pre class="code-block" id="auth-snippet">Authorization: Bearer 90e4e727-d927-3a9b-b894-101f92b47f32
+
+Content-Type: application/json</pre>
+        <div class="http-codes">
+          <div class="http-code http-200">200 OK</div>
+          <div class="http-code http-401">401 Unauthorized</div>
+          <div class="http-code http-500">500 Server Error</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Endpoints -->
+<section class="section endpoints-section" id="endpoints">
+  <div class="container">
+    <div class="section-label">Core APIs</div>
+    <h2 class="section-title">Digital Invoicing Endpoints</h2>
+
+    <!-- Post Invoice -->
+    <div class="endpoint-card" id="ep-post">
+      <div class="endpoint-header">
+        <div class="ep-meta">
+          <span class="method-badge post">POST</span>
+          <div class="ep-urls">
+            <div class="ep-url">
+              <span class="env-tag sandbox-tag">SANDBOX</span>
+              <code>/di_data/v1/di/postinvoicedata_sb</code>
+            </div>
+            <div class="ep-url">
+              <span class="env-tag prod-tag">PRODUCTION</span>
+              <code>/di_data/v1/di/postinvoicedata</code>
+            </div>
+          </div>
+        </div>
+        <div class="ep-title-block">
+          <h3>postinvoicedata</h3>
+          <p>Submit invoice data in real-time. Returns FBR-issued invoice number(s) upon success.</p>
+        </div>
+      </div>
+
+      <div class="tabs" data-tab-group="post">
+        <button class="tab active" data-tab="request">Request Body</button>
+        <button class="tab" data-tab="fields">Field Reference</button>
+        <button class="tab" data-tab="response-ok">Valid Response</button>
+        <button class="tab" data-tab="response-err">Invalid Response</button>
+      </div>
+
+      <div class="tab-content active" data-tab-content="post-request">
+        <div class="two-col">
+          <div>
+            <div class="env-tabs" data-method="post">
+              <button class="env-tab active" onclick="switchEnv('post', 'sandbox')">Sandbox</button>
+              <button class="env-tab" onclick="switchEnv('post', 'prod')">Production</button>
+            </div>
+            <div class="code-panel" id="post-sandbox-code">
+              <div class="code-header">
+                <span>JSON Request (Sandbox)</span>
+                <button class="copy-btn" onclick="copyCode('post-sb-json')">Copy</button>
+              </div>
+              <pre class="code-block" id="post-sb-json">{
+  "invoiceType": "Sale Invoice",
+  "invoiceDate": "2025-04-21",
+  "sellerNTNCNIC": "0786909",
+  "sellerBusinessName": "Company 8",
+  "sellerProvince": "Sindh",
+  "sellerAddress": "Karachi",
+  "buyerNTNCNIC": "1000000000000",
+  "buyerBusinessName": "FERTILIZER MANUFAC IRS NEW",
+  "buyerProvince": "Sindh",
+  "buyerAddress": "Karachi",
+  "buyerRegistrationType": "Registered",
+  "invoiceRefNo": "",
+  "scenarioId": "SN001",
+  "items": [
+    {
+      "hsCode": "0101.2100",
+      "productDescription": "product Description",
+      "rate": "18%",
+      "uoM": "Numbers, pieces, units",
+      "quantity": 1.0000,
+      "totalValues": 0.00,
+      "valueSalesExcludingST": 1000.00,
+      "fixedNotifiedValueOrRetailPrice": 0.00,
+      "salesTaxApplicable": 180.00,
+      "salesTaxWithheldAtSource": 0.00,
+      "extraTax": 0.00,
+      "furtherTax": 120.00,
+      "sroScheduleNo": "",
+      "fedPayable": 0.00,
+      "discount": 0.00,
+      "saleType": "Goods at standard rate (default)",
+      "sroItemSerialNo": ""
+    }
+  ]
+}</pre>
+            </div>
+            <div class="code-panel hidden" id="post-prod-code" data-method="post">
+              <div class="code-header">
+                <span>JSON Request (Production)</span>
+                <button class="copy-btn" onclick="copyCode('post-prod-json')">Copy</button>
+              </div>
+              <pre class="code-block" id="post-prod-json">{
+  "invoiceType": "Sale Invoice",
+  "invoiceDate": "2025-04-21",
+  "sellerNTNCNIC": "0786909",
+  "sellerBusinessName": "Company 8",
+  "sellerProvince": "Sindh",
+  "sellerAddress": "Karachi",
+  "buyerNTNCNIC": "1000000000000",
+  "buyerBusinessName": "FERTILIZER MANUFAC IRS NEW",
+  "buyerProvince": "Sindh",
+  "buyerAddress": "Karachi",
+  "buyerRegistrationType": "Unregistered",
+  "invoiceRefNo": "",
+  "items": [
+    {
+      "hsCode": "0101.2100",
+      "productDescription": "product Description",
+      "rate": "18%",
+      "uoM": "Numbers, pieces, units",
+      "quantity": 1.0000,
+      "totalValues": 0.00,
+      "valueSalesExcludingST": 1000.00,
+      "fixedNotifiedValueOrRetailPrice": 0.00,
+      "salesTaxApplicable": 180.00,
+      "salesTaxWithheldAtSource": 0.00,
+      "extraTax": 0.00,
+      "furtherTax": 120.00,
+      "sroScheduleNo": "SRO123",
+      "fedPayable": 0.00,
+      "discount": 0.00,
+      "saleType": "Goods at standard rate (default)",
+      "sroItemSerialNo": ""
+    }
+  ]
+}</pre>
+            </div>
+          </div>
+          <div class="field-note-box">
+            <h4>Key Notes</h4>
+            <ul>
+              <li>Invoice Header added only <strong>once</strong> per request</li>
+              <li>Multiple items allowed in the <code>items</code> array</li>
+              <li><code>scenarioId</code> required for Sandbox only (e.g., SN001)</li>
+              <li><code>buyerNTNCNIC</code> optional for Unregistered buyers</li>
+              <li><code>invoiceRefNo</code> required only for Debit Notes (22 digits NTN / 28 digits CNIC)</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-content hidden" data-tab-content="post-fields">
+        <div class="fields-section">
+          <h4>Invoice Header Fields</h4>
+          <div class="fields-table-wrap">
+            <table class="fields-table">
+              <thead>
+                <tr><th>Field</th><th>Type</th><th>Required</th><th>Sample</th><th>Description</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>invoiceType</code></td><td>string</td><td><span class="req">Required</span></td><td>"Sale Invoice"</td><td>Sales Invoice or Debit Note</td></tr>
+                <tr><td><code>invoiceDate</code></td><td>date</td><td><span class="req">Required</span></td><td>"2025-04-21"</td><td>YYYY-MM-DD format</td></tr>
+                <tr><td><code>sellerNTNCNIC</code></td><td>string</td><td><span class="req">Required</span></td><td>"0786909"</td><td>7 or 13 digit Seller NTN/CNIC</td></tr>
+                <tr><td><code>sellerBusinessName</code></td><td>string</td><td><span class="req">Required</span></td><td>"Company 8"</td><td>Seller Business Name</td></tr>
+                <tr><td><code>sellerProvince</code></td><td>string</td><td><span class="req">Required</span></td><td>"Sindh"</td><td>From Reference API 5.1</td></tr>
+                <tr><td><code>sellerAddress</code></td><td>string</td><td><span class="req">Required</span></td><td>"Karachi"</td><td>Seller business address</td></tr>
+                <tr><td><code>buyerNTNCNIC</code></td><td>string</td><td><span class="opt">Optional*</span></td><td>"1000000000000"</td><td>Optional if Unregistered buyer</td></tr>
+                <tr><td><code>buyerBusinessName</code></td><td>string</td><td><span class="req">Required</span></td><td>"Company ABC"</td><td>Buyer Business Name</td></tr>
+                <tr><td><code>buyerProvince</code></td><td>string</td><td><span class="req">Required</span></td><td>"Punjab"</td><td>From Reference API 5.1</td></tr>
+                <tr><td><code>buyerAddress</code></td><td>string</td><td><span class="req">Required</span></td><td>"Lahore"</td><td>Buyer Address</td></tr>
+                <tr><td><code>buyerRegistrationType</code></td><td>string</td><td><span class="req">Required</span></td><td>"Registered"</td><td>Registered or Unregistered</td></tr>
+                <tr><td><code>invoiceRefNo</code></td><td>string</td><td><span class="cond">Conditional</span></td><td>"7327556DI..."</td><td>Required for Debit Note only</td></tr>
+                <tr><td><code>scenarioId</code></td><td>string</td><td><span class="sb-only">Sandbox Only</span></td><td>"SN001"</td><td>Scenario ID for sandbox testing</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h4 style="margin-top:2rem;">Invoice Items Fields</h4>
+          <div class="fields-table-wrap">
+            <table class="fields-table">
+              <thead>
+                <tr><th>Field</th><th>Type</th><th>Required</th><th>Sample</th><th>Description</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>hsCode</code></td><td>string</td><td><span class="req">Required</span></td><td>"0101.2100"</td><td>Harmonized System (HS) Code</td></tr>
+                <tr><td><code>productDescription</code></td><td>string</td><td><span class="req">Required</span></td><td>"Product A"</td><td>Product or service details</td></tr>
+                <tr><td><code>rate</code></td><td>string</td><td><span class="req">Required</span></td><td>"18%"</td><td>Tax rate from Reference API 5.8</td></tr>
+                <tr><td><code>uoM</code></td><td>string</td><td><span class="req">Required</span></td><td>"Numbers, pieces, units"</td><td>Unit of Measurement from API 5.6</td></tr>
+                <tr><td><code>quantity</code></td><td>decimal</td><td><span class="req">Required</span></td><td>1.0000</td><td>Quantity sold</td></tr>
+                <tr><td><code>totalValues</code></td><td>decimal</td><td><span class="req">Required</span></td><td>0.00</td><td>Total Sales Value including tax</td></tr>
+                <tr><td><code>valueSalesExcludingST</code></td><td>decimal</td><td><span class="req">Required</span></td><td>1000.00</td><td>Sales value excluding sales tax</td></tr>
+                <tr><td><code>fixedNotifiedValueOrRetailPrice</code></td><td>decimal</td><td><span class="req">Required</span></td><td>0.00</td><td>Fixed/notified value or retail price</td></tr>
+                <tr><td><code>salesTaxApplicable</code></td><td>decimal</td><td><span class="req">Required</span></td><td>180.00</td><td>Sales Tax/FED (excl. further & extra)</td></tr>
+                <tr><td><code>salesTaxWithheldAtSource</code></td><td>decimal</td><td><span class="req">Required</span></td><td>0.00</td><td>ST withheld at source</td></tr>
+                <tr><td><code>extraTax</code></td><td>decimal</td><td><span class="opt">Optional</span></td><td>0.00</td><td>Extra tax if applicable</td></tr>
+                <tr><td><code>furtherTax</code></td><td>decimal</td><td><span class="opt">Optional</span></td><td>120.00</td><td>Further tax if applicable</td></tr>
+                <tr><td><code>sroScheduleNo</code></td><td>string</td><td><span class="opt">Optional</span></td><td>"SRO123"</td><td>SRO Schedule number</td></tr>
+                <tr><td><code>fedPayable</code></td><td>decimal</td><td><span class="opt">Optional</span></td><td>0.00</td><td>Federal excise duty payable</td></tr>
+                <tr><td><code>discount</code></td><td>decimal</td><td><span class="opt">Optional</span></td><td>0.00</td><td>Discount if applicable</td></tr>
+                <tr><td><code>saleType</code></td><td>string</td><td><span class="req">Required</span></td><td>"Goods at standard rate (default)"</td><td>Type of sale</td></tr>
+                <tr><td><code>sroItemSerialNo</code></td><td>string</td><td><span class="opt">Optional</span></td><td>""</td><td>Item serial number in SRO</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-content hidden" data-tab-content="post-response-ok">
+        <div class="two-col">
+          <div>
+            <div class="code-header"><span>Valid Response (200)</span><button class="copy-btn" onclick="copyCode('post-valid-resp')">Copy</button></div>
+            <pre class="code-block" id="post-valid-resp">{
+  "invoiceNumber": "7000007DI1747119701593",
+  "dated": "2025-05-13 12:01:41",
+  "validationResponse": {
+    "statusCode": "00",
+    "status": "Valid",
+    "error": "",
+    "invoiceStatuses": [
+      {
+        "itemSNo": "1",
+        "statusCode": "00",
+        "status": "Valid",
+        "invoiceNo": "7000007DI1747119701593-1",
+        "errorCode": "",
+        "error": ""
+      }
+    ]
+  }
+}</pre>
+          </div>
+          <div class="response-legend">
+            <h4>Response Fields</h4>
+            <div class="resp-field"><code>invoiceNumber</code><p>FBR-issued invoice number</p></div>
+            <div class="resp-field"><code>statusCode</code><p><span class="status-00">00</span> = Valid, <span class="status-01">01</span> = Invalid</p></div>
+            <div class="resp-field"><code>invoiceStatuses</code><p>Per-item status with individual invoice numbers</p></div>
+            <div class="resp-field"><code>errorCode</code><p>Error code if item failed validation</p></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-content hidden" data-tab-content="post-response-err">
+        <div class="two-col">
+          <div>
+            <div class="code-header"><span>Invalid Response Type 1</span><button class="copy-btn" onclick="copyCode('post-inv1')">Copy</button></div>
+            <pre class="code-block" id="post-inv1">{
+  "dated": "2025-05-13 13:09:05",
+  "validationResponse": {
+    "statusCode": "01",
+    "status": "Invalid",
+    "errorCode": "0052",
+    "error": "Provide proper HS Code with invoice no. null",
+    "invoiceStatuses": null
+  }
+}</pre>
+          </div>
+          <div>
+            <div class="code-header"><span>Invalid Response Type 2</span><button class="copy-btn" onclick="copyCode('post-inv2')">Copy</button></div>
+            <pre class="code-block" id="post-inv2">{
+  "dated": "2025-05-13 13:10:00",
+  "validationResponse": {
+    "statusCode": "00",
+    "status": "invalid",
+    "error": "",
+    "invoiceStatuses": [
+      {
+        "itemSNo": "1",
+        "statusCode": "01",
+        "status": "Invalid",
+        "invoiceNo": null,
+        "errorCode": "0046",
+        "error": "Provide rate."
+      }
+    ]
+  }
+}</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Validate Invoice -->
+    <div class="endpoint-card" id="ep-validate" style="margin-top:2rem;">
+      <div class="endpoint-header">
+        <div class="ep-meta">
+          <span class="method-badge post">POST</span>
+          <div class="ep-urls">
+            <div class="ep-url">
+              <span class="env-tag sandbox-tag">SANDBOX</span>
+              <code>/di_data/v1/di/validateinvoicedata_sb</code>
+            </div>
+            <div class="ep-url">
+              <span class="env-tag prod-tag">PRODUCTION</span>
+              <code>/di_data/v1/di/validateinvoicedata</code>
+            </div>
+          </div>
+        </div>
+        <div class="ep-title-block">
+          <h3>validateinvoicedata</h3>
+          <p>Validates invoice data without persisting. Same structure as postinvoicedata but does NOT issue a fiscal invoice number. Use for pre-submission testing.</p>
+        </div>
+      </div>
+      <div class="validate-note">
+        <span class="note-icon">ℹ️</span>
+        <span>Same request body as <code>postinvoicedata</code>. Difference: does <strong>not</strong> persist data or generate an invoice number. Response does not include <code>invoiceNumber</code> field.</span>
+      </div>
+      <div class="two-col" style="padding:1.5rem;">
+        <div>
+          <div class="code-header"><span>Valid Validation Response</span><button class="copy-btn" onclick="copyCode('validate-ok')">Copy</button></div>
+          <pre class="code-block" id="validate-ok">{
+  "dated": "2025-05-13 13:13:07",
+  "validationResponse": {
+    "statusCode": "00",
+    "status": "Valid",
+    "errorCode": null,
+    "error": "",
+    "invoiceStatuses": [
+      {
+        "itemSNo": "1",
+        "statusCode": "00",
+        "status": "Valid",
+        "errorCode": null,
+        "error": ""
+      }
+    ]
+  }
+}</pre>
+        </div>
+        <div>
+          <div class="code-header"><span>Invalid Validation Response</span><button class="copy-btn" onclick="copyCode('validate-err')">Copy</button></div>
+          <pre class="code-block" id="validate-err">{
+  "dated": "2025-05-13 13:13:54",
+  "validationResponse": {
+    "statusCode": "00",
+    "status": "Invalid",
+    "errorCode": null,
+    "error": "",
+    "invoiceStatuses": [
+      {
+        "itemSNo": "1",
+        "statusCode": "01",
+        "status": "Invalid",
+        "errorCode": "0046",
+        "error": "Provide rate."
+      }
+    ]
+  }
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Reference APIs -->
+<section class="section ref-section" id="reference">
+  <div class="container">
+    <div class="section-label">Reference Data</div>
+    <h2 class="section-title">Reference APIs</h2>
+    <p class="section-desc">These GET endpoints return lookup data needed to populate invoice fields. All require the Bearer token. No request body required unless noted.</p>
+    <div class="ref-grid">
+
+      <div class="ref-card">
+        <div class="ref-num">5.1</div>
+        <span class="method-badge get">GET</span>
+        <h3>Province Code</h3>
+        <code class="ref-url">/pdi/v1/provinces</code>
+        <p>Returns list of provinces for sellerProvince and buyerProvince fields.</p>
+        <div class="ref-sample">
+          <div class="code-header"><span>Response</span></div>
+          <pre class="code-block">[{
+  "stateProvinceCode": 7,
+  "stateProvinceDesc": "PUNJAB"
+},{
+  "stateProvinceCode": 8,
+  "stateProvinceDesc": "SINDH"
+}]</pre>
+        </div>
+      </div>
+
+      <div class="ref-card">
+        <div class="ref-num">5.2</div>
+        <span class="method-badge get">GET</span>
+        <h3>Document Type</h3>
+        <code class="ref-url">/pdi/v1/doctypecode</code>
+        <p>Returns document types for the invoiceType field.</p>
+        <div class="ref-sample">
+          <pre class="code-block">[{
+  "docTypeId": 4,
+  "docDescription": "Sale Invoice"
+},{
+  "docTypeId": 9,
+  "docDescription": "Debit Note"
+}]</pre>
+        </div>
+      </div>
+
+      <div class="ref-card">
+        <div class="ref-num">5.3</div>
+        <span class="method-badge get">GET</span>
+        <h3>Item Code (HS)</h3>
+        <code class="ref-url">/pdi/v1/itemdesccode</code>
+        <p>Returns HS codes and their descriptions for the hsCode field.</p>
+        <div class="ref-sample">
+          <pre class="code-block">[{
+  "hS_CODE": "8432.1010",
+  "description": "AGRICULTURAL MACHINERY..."
+}]</pre>
+        </div>
+      </div>
+
+      <div class="ref-card">
+        <div class="ref-num">5.4</div>
+        <span class="method-badge get">GET</span>
+        <h3>SRO Item ID</h3>
+        <code class="ref-url">/pdi/v1/sroitemcode</code>
+        <p>Returns SRO item IDs and descriptions.</p>
+        <div class="ref-sample">
+          <pre class="code-block">[{
+  "srO_ITEM_ID": 724,
+  "srO_ITEM_DESC": "9"
+}]</pre>
+        </div>
+      </div>
+
+      <div class="ref-card">
+        <div class="ref-num">5.5</div>
+        <span class="method-badge get">GET</span>
+        <h3>Transaction Type</h3>
+        <code class="ref-url">/pdi/v1/transtypecode</code>
+        <p>Returns transaction type IDs for rate lookup.</p>
+        <div class="ref-sample">
+          <pre class="code-block">[{
+  "transactioN_TYPE_ID": 82,
+  "transactioN_DESC": "DTRE goods"
+}]</pre>
+        </div>
+      </div>
+
+      <div class="ref-card">
+        <div class="ref-num">5.6</div>
+        <span class="method-badge get">GET</span>
+        <h3>Unit of Measure</h3>
+        <code class="ref-url">/pdi/v1/uom</code>
+        <p>Returns UOM IDs for the uoM field in invoice items.</p>
+        <div class="ref-sample">
+          <pre class="code-block">[{
+  "uoM_ID": 77,
+  "description": "Square Metre"
+},{
+  "uoM_ID": 13,
+  "description": "KG"
+}]</pre>
+        </div>
+      </div>
+
+      <div class="ref-card">
+        <div class="ref-num">5.7</div>
+        <span class="method-badge get">GET</span>
+        <h3>SRO Schedule</h3>
+        <code class="ref-url">/pdi/v1/SroSchedule</code>
+        <p>Requires: rate_id, date, origination_supplier_csv as query params.</p>
+        <div class="ref-sample">
+          <pre class="code-block">[{
+  "srO_ID": 7,
+  "srO_DESC": "Zero Rated Gas"
+},{
+  "srO_ID": 8,
+  "srO_DESC": "5th Schedule"
+}]</pre>
+        </div>
+      </div>
+
+      <div class="ref-card">
+        <div class="ref-num">5.8</div>
+        <span class="method-badge get">GET</span>
+        <h3>Tax Rate</h3>
+        <code class="ref-url">/pdi/v2/SaleTypeToRate</code>
+        <p>Requires: date, transTypeId, originationSupplier as query params.</p>
+        <div class="ref-sample">
+          <pre class="code-block">[{
+  "ratE_ID": 734,
+  "ratE_DESC": "18%",
+  "ratE_VALUE": 18
+}]</pre>
+        </div>
+      </div>
+
+      <div class="ref-card">
+        <div class="ref-num">5.9</div>
+        <span class="method-badge get">GET</span>
+        <h3>HS Code with UOM</h3>
+        <code class="ref-url">/pdi/v2/HS_UOM</code>
+        <p>Requires: hs_code, annexure_id as query params.</p>
+        <div class="ref-sample">
+          <pre class="code-block">[{
+  "uoM_ID": 77,
+  "description": "Square Meter"
+}]</pre>
+        </div>
+      </div>
+
+      <div class="ref-card">
+        <div class="ref-num">5.10</div>
+        <span class="method-badge get">GET</span>
+        <h3>SRO Item (v2)</h3>
+        <code class="ref-url">/pdi/v2/SROItem</code>
+        <p>Requires: date, sro_id as query params.</p>
+        <div class="ref-sample">
+          <pre class="code-block">[{
+  "srO_ITEM_ID": 17853,
+  "srO_ITEM_DESC": "50"
+}]</pre>
+        </div>
+      </div>
+
+      <div class="ref-card">
+        <div class="ref-num">5.11</div>
+        <span class="method-badge post">POST</span>
+        <h3>STATL Check</h3>
+        <code class="ref-url">/dist/v1/statl</code>
+        <p>Check active/inactive status of a registration number on a given date.</p>
+        <div class="ref-sample">
+          <pre class="code-block">Request: {"regno":"0788762","date":"2025-05-18"}
+Response: {"status code":"01","status":"In-Active"}</pre>
+        </div>
+      </div>
+
+      <div class="ref-card">
+        <div class="ref-num">5.12</div>
+        <span class="method-badge post">POST</span>
+        <h3>Registration Type</h3>
+        <code class="ref-url">/dist/v1/Get_Reg_Type</code>
+        <p>Verify if a registration number is Registered or Unregistered.</p>
+        <div class="ref-sample">
+          <pre class="code-block">Request: {"Registration_No":"0788762"}
+Response: {
+  "statuscode":"00",
+  "REGISTRATION_NO":"0788762",
+  "REGISTRATION_TYPE":"Registered"
+}</pre>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- Scenarios -->
+<section class="section scenarios-section" id="scenarios">
+  <div class="container">
+    <div class="section-label">Testing</div>
+    <h2 class="section-title">Sandbox Scenarios</h2>
+    <p class="section-desc">Use these scenarioId values when testing in the sandbox environment. Select your business activity to see applicable scenarios.</p>
+
+    <div class="scenario-filter">
+      <button class="filter-btn active" data-filter="all">All</button>
+      <button class="filter-btn" data-filter="goods">Goods</button>
+      <button class="filter-btn" data-filter="services">Services</button>
+      <button class="filter-btn" data-filter="special">Special</button>
+      <button class="filter-btn" data-filter="retail">Retail</button>
+    </div>
+
+    <div class="scenarios-grid" id="scenariosGrid">
+      <!-- Generated by JS -->
+    </div>
+
+    <div class="business-activity-section">
+      <h3>Applicable Scenarios by Business Activity</h3>
+      <div class="activity-filter-row">
+        <select id="activityFilter" onchange="filterByActivity()">
+          <option value="">Select Business Activity</option>
+          <option value="manufacturer">Manufacturer</option>
+          <option value="importer">Importer</option>
+          <option value="distributor">Distributor</option>
+          <option value="wholesaler">Wholesaler</option>
+          <option value="exporter">Exporter</option>
+          <option value="retailer">Retailer</option>
+          <option value="service_provider">Service Provider</option>
+        </select>
+        <select id="sectorFilter" onchange="filterByActivity()">
+          <option value="">Select Sector</option>
+          <option value="all_other">All Other Sectors</option>
+          <option value="steel">Steel</option>
+          <option value="fmcg">FMCG</option>
+          <option value="textile">Textile</option>
+          <option value="telecom">Telecom</option>
+          <option value="petroleum">Petroleum</option>
+          <option value="electricity">Electricity Distribution</option>
+          <option value="gas">Gas Distribution</option>
+          <option value="services">Services</option>
+          <option value="automobile">Automobile</option>
+          <option value="cng">CNG Stations</option>
+          <option value="pharma">Pharmaceuticals</option>
+          <option value="wholesale_retail">Wholesale / Retails</option>
+        </select>
+      </div>
+      <div id="activityResult" class="activity-result hidden">
+        <div class="activity-result-header">
+          <span id="activityResultTitle"></span>
+        </div>
+        <div id="activityResultScenarios" class="activity-scenarios"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Error Codes -->
+<section class="section errors-section" id="errors">
+  <div class="container">
+    <div class="section-label">Troubleshooting</div>
+    <h2 class="section-title">Error Code Reference</h2>
+    <div class="error-tabs">
+      <button class="error-tab-btn active" data-tab="sales" onclick="switchErrorTab('sales')">Sales Errors</button>
+      <button class="error-tab-btn" data-tab="purchase" onclick="switchErrorTab('purchase')">Purchase Errors</button>
+    </div>
+
+    <div class="error-search-row">
+      <input type="text" id="errorSearch" placeholder="Search by code or description..." oninput="filterErrors()" class="error-search">
+    </div>
+
+    <div id="salesErrors" class="errors-content">
+      <div class="errors-table-wrap">
+        <table class="errors-table">
+          <thead><tr><th>Code</th><th>Short Message</th><th>Detailed Description</th></tr></thead>
+          <tbody id="salesErrorsBody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div id="purchaseErrors" class="errors-content hidden">
+      <div class="errors-table-wrap">
+        <table class="errors-table">
+          <thead><tr><th>Code</th><th>Short Message</th><th>Detailed Description</th></tr></thead>
+          <tbody id="purchaseErrorsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Sandbox Tester -->
+<section class="section sandbox-section" id="sandbox">
+  <div class="container">
+    <div class="section-label">Interactive</div>
+    <h2 class="section-title">Sandbox Invoice Tester</h2>
+    <p class="section-desc">Build and test invoice payloads interactively. Your Bearer token is never sent to any third-party server.</p>
+
+    <div class="sandbox-layout">
+      <div class="sandbox-form">
+        <div class="form-section">
+          <h4>🔐 Authentication</h4>
+          <div class="form-group">
+            <label>Bearer Token</label>
+            <input type="text" id="bearerToken" placeholder="Optional if FBR_API_TOKEN is configured on the server" class="form-input">
+          </div>
+          <div class="form-group">
+            <label>Environment</label>
+            <div class="radio-group">
+              <label class="radio-label"><input type="radio" name="env" value="sandbox" checked> Sandbox</label>
+              <label class="radio-label"><input type="radio" name="env" value="production"> Production</label>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>API Method</label>
+            <select id="apiMethod" class="form-input" onchange="updateSandboxUrl()">
+              <option value="postinvoicedata">postinvoicedata (Submit)</option>
+              <option value="validateinvoicedata">validateinvoicedata (Validate Only)</option>
+            </select>
+          </div>
+          <div class="sandbox-url-display" id="sandboxUrl">
+            <span class="url-label">URL:</span>
+            <code id="sandboxUrlText">https://gw.fbr.gov.pk/di_data/v1/di/postinvoicedata_sb</code>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h4>🧾 Invoice Header</h4>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Invoice Type <span class="req-star">*</span></label>
+              <select id="f_invoiceType" class="form-input">
+                <option>Sale Invoice</option>
+                <option>Debit Note</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Invoice Date <span class="req-star">*</span></label>
+              <input type="date" id="f_invoiceDate" class="form-input">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Seller NTN/CNIC <span class="req-star">*</span></label>
+              <input type="text" id="f_sellerNTNCNIC" placeholder="7 or 13 digits" class="form-input">
+            </div>
+            <div class="form-group">
+              <label>Seller Business Name <span class="req-star">*</span></label>
+              <input type="text" id="f_sellerBusinessName" placeholder="Company Name" class="form-input">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Seller Province <span class="req-star">*</span></label>
+              <select id="f_sellerProvince" class="form-input">
+                <option>Punjab</option><option>Sindh</option><option>KPK</option><option>Balochistan</option><option>ICT</option><option>AJK</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Seller Address <span class="req-star">*</span></label>
+              <input type="text" id="f_sellerAddress" placeholder="City, Address" class="form-input">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Buyer NTN/CNIC</label>
+              <input type="text" id="f_buyerNTNCNIC" placeholder="Optional if Unregistered" class="form-input">
+            </div>
+            <div class="form-group">
+              <label>Buyer Business Name <span class="req-star">*</span></label>
+              <input type="text" id="f_buyerBusinessName" placeholder="Buyer Company" class="form-input">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Buyer Province <span class="req-star">*</span></label>
+              <select id="f_buyerProvince" class="form-input">
+                <option>Punjab</option><option>Sindh</option><option>KPK</option><option>Balochistan</option><option>ICT</option><option>AJK</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Buyer Address <span class="req-star">*</span></label>
+              <input type="text" id="f_buyerAddress" placeholder="City, Address" class="form-input">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Buyer Registration Type <span class="req-star">*</span></label>
+              <select id="f_buyerRegistrationType" class="form-input">
+                <option>Registered</option><option>Unregistered</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Invoice Ref No (Debit Note)</label>
+              <input type="text" id="f_invoiceRefNo" placeholder="Leave empty for Sale Invoice" class="form-input">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Scenario ID (Sandbox) <span class="req-star">*</span></label>
+              <select id="f_scenarioId" class="form-input">
+                <option value="SN001">SN001 - Goods at standard rate to registered buyers</option>
+                <option value="SN002">SN002 - Goods at standard rate to unregistered buyers</option>
+                <option value="SN003">SN003 - Sale of Steel (Melted and Re-Rolled)</option>
+                <option value="SN004">SN004 - Sale by Ship Breakers</option>
+                <option value="SN005">SN005 - Reduced rate sale</option>
+                <option value="SN006">SN006 - Exempt goods sale</option>
+                <option value="SN007">SN007 - Zero rated sale</option>
+                <option value="SN008">SN008 - Sale of 3rd schedule goods</option>
+                <option value="SN009">SN009 - Cotton Spinners purchase from Cotton Ginners</option>
+                <option value="SN010">SN010 - Telecom services rendered or provided</option>
+                <option value="SN011">SN011 - Toll Manufacturing sale by Steel sector</option>
+                <option value="SN012">SN012 - Sale of Petroleum products</option>
+                <option value="SN013">SN013 - Electricity Supply to Retailers</option>
+                <option value="SN014">SN014 - Sale of Gas to CNG stations</option>
+                <option value="SN015">SN015 - Sale of mobile phones</option>
+                <option value="SN016">SN016 - Processing / Conversion of Goods</option>
+                <option value="SN017">SN017 - Sale of Goods where FED is charged in ST mode</option>
+                <option value="SN018">SN018 - Services rendered or provided where FED is charged in ST mode</option>
+                <option value="SN019">SN019 - Services rendered or provided</option>
+                <option value="SN020">SN020 - Sale of Electric Vehicles</option>
+                <option value="SN021">SN021 - Sale of Cement / Concrete Block</option>
+                <option value="SN022">SN022 - Sale of Potassium Chlorate</option>
+                <option value="SN023">SN023 - Sale of CNG</option>
+                <option value="SN024">SN024 - Goods sold that are listed in SRO 297(1)/2023</option>
+                <option value="SN025">SN025 - Drugs sold at fixed ST rate under serial 81 of Eighth Schedule Table 1</option>
+                <option value="SN026">SN026 - Sale to End Consumer by retailers (Standard Rate)</option>
+                <option value="SN027">SN027 - Sale to End Consumer by retailers (3rd Schedule Goods)</option>
+                <option value="SN028">SN028 - Sale to End Consumer by retailers (Reduced Rate)</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Notification Email</label>
+              <input type="email" id="notificationEmail" placeholder="email@example.com" class="form-input">
+              <p class="hint">Optional: receive the API response by email.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="items-header">
+            <h4>📦 Invoice Items</h4>
+            <button class="add-item-btn" onclick="addItem()">+ Add Item</button>
+          </div>
+          <div id="itemsContainer">
+            <!-- Items added by JS -->
+          </div>
+        </div>
+
+        <div class="sandbox-actions">
+          <button class="btn-primary" onclick="generatePayload()">Generate JSON Payload</button>
+          <button class="btn-primary" onclick="sendRequest()">Send Request</button>
+          <button class="btn-secondary" onclick="clearForm()">Clear Form</button>
+        </div>
+      </div>
+
+      <div class="sandbox-output">
+        <div class="output-header">
+          <h4>Generated Payload</h4>
+          <div class="output-actions">
+            <button class="copy-btn" onclick="copyCode('generatedPayload')">Copy</button>
+            <button class="copy-btn" onclick="downloadPayload()">Download</button>
+          </div>
+        </div>
+        <pre class="code-block output-code" id="generatedPayload">{
+  // Fill the form and click "Generate JSON Payload"
+  // to see your request body here
+}</pre>
+
+        <div class="curl-section">
+          <div class="output-header">
+            <h4>cURL Command</h4>
+            <button class="copy-btn" onclick="copyCode('curlCommand')">Copy</button>
+          </div>
+          <pre class="code-block output-code" id="curlCommand"># Fill the form above to generate cURL command</pre>
+        </div>
+
+        <div class="api-response-section">
+          <div class="output-header">
+            <h4>API Response</h4>
+            <div class="output-actions">
+              <button class="copy-btn" onclick="copyCode('apiResponse')">Copy</button>
+              <button class="copy-btn" onclick="clearResponse()">Clear</button>
+            </div>
+          </div>
+          <pre class="code-block output-code" id="apiResponse">{
+  // Click "Send Request" to test the API
+  // Note: Due to CORS policy, this may fail in browser
+  // Use the generated cURL command in terminal instead
+}</pre>
+        </div>
+
+        <div class="invoice-history-section">
+          <div class="output-header">
+            <h4>Invoice History</h4>
+            <div class="output-actions">
+              <button class="copy-btn" onclick="loadInvoiceHistory()">Refresh</button>
+            </div>
+          </div>
+          <div id="invoiceHistory" class="invoice-history-list">
+            <p class="history-placeholder">Login to view your invoice history</p>
+          </div>
+        </div>
+
+        <div class="invoice-history-section">
+          <div class="output-header">
+            <h4>Recent Activities</h4>
+            <div class="output-actions">
+              <button class="copy-btn" onclick="loadRecentActivity()">Refresh</button>
+            </div>
+          </div>
+          <div id="recentActivity" class="invoice-history-list">
+            <p class="history-placeholder">Login to view your recent activities</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- QR & Logo -->
+<section class="section qr-section" id="qr">
+  <div class="container">
+    <div class="section-label">Compliance</div>
+    <h2 class="section-title">Invoice Printing Requirements</h2>
+    <div class="qr-grid">
+      <div class="qr-card">
+        <div class="qr-icon">⬛</div>
+        <h3>QR Code Specifications</h3>
+        <ul>
+          <li><strong>Version:</strong> 2.0 (25×25 modules)</li>
+          <li><strong>Dimensions:</strong> 1.0 × 1.0 inch</li>
+          <li><strong>Must be printed</strong> on every invoice</li>
+          <li>Use FBR Digital Invoicing System image</li>
+        </ul>
+      </div>
+      <div class="qr-card">
+        <div class="fbr-di-logo">
+          <div class="fbr-di-brand">FBR</div>
+          <div class="fbr-di-text">DIGITAL<br>INVOICING<br>SYSTEM</div>
+        </div>
+        <h3>FBR Digital Invoicing Logo</h3>
+        <p>Must be printed on each invoice issued by the taxpayer alongside the QR code.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="footer-logos">
+          <span class="f-logo pral">PRAL</span>
+          <span class="f-logo fbr">FBR</span>
+        </div>
+        <p>Pakistan Revenue Automation (Pvt.) Ltd<br>Software Technology Park-III, Plot No. 156,<br>Service Road (North), Industrial Area, I-9/3, Islamabad.</p>
+      </div>
+      <div class="footer-links">
+        <h5>API Reference</h5>
+        <a href="#endpoints">Core Endpoints</a>
+        <a href="#reference">Reference APIs</a>
+        <a href="#authentication">Authentication</a>
+        <a href="#scenarios">Sandbox Scenarios</a>
+      </div>
+      <div class="footer-links">
+        <h5>Resources</h5>
+        <a href="#errors">Error Codes</a>
+        <a href="#sandbox">Sandbox Tester</a>
+        <a href="#qr">Printing Requirements</a>
+      </div>
+      <div class="footer-doc">
+        <h5>Document Info</h5>
+        <div class="doc-info">
+          <div><span>Version:</span> 1.12</div>
+          <div><span>Status:</span> Issued</div>
+          <div><span>Updated:</span> 24-July-2025</div>
+          <div><span>Category:</span> External / Public</div>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2025 PRAL — All rights reserved. For authorized use only. Contents may not be reproduced without written permission.</p>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast">Copied to clipboard!</div>
+
+<script src="app.js"></script>
+</body>
+</html>

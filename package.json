@@ -1,0 +1,17 @@
+{
+  "name": "fbr-api-proxy",
+  "version": "1.0.0",
+  "description": "Proxy server to bypass CORS for FBR API calls",
+  "main": "api/index.js",
+  "scripts": {
+    "start": "node api/index.js"
+  },
+  "dependencies": {
+    "@vercel/postgres": "^0.5.1",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.3",
+    "express": "^4.18.2",
+    "nodemailer": "^6.9.5",
+    "uuid": "^9.0.1"
+  }
+}

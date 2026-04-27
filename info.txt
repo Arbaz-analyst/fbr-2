@@ -1,0 +1,88 @@
+1. Backend Migration (Vercel Serverless Architecture)
+Since Vercel uses ephemeral (temporary) serverless functions, you must restructure your existing proxy-server.js.
+
+Move to /api: Rename and move your backend logic to api/index.js.
+
+Remove lowdb: Delete all logic related to writing to .json files. Vercel will not persist these changes; the files will reset to their original state every few minutes.
+
+Stateless Logic: Ensure your backend functions do not rely on local memory or local files to store user sessions.
+
+2. Database Integration (Persistent Storage)
+You need a cloud database to store the data currently in fbr_portal.json.
+
+Provider: Use Vercel Postgres or Supabase.
+
+Schema Requirements:
+
+Users Table: Store ntn_cnic, name, email, and an encrypted token_hash.
+
+Activity Table: Store a history of FBR API calls, timestamps, and response statuses.
+
+Connection: Use environment variables (e.g., POSTGRES_URL) to connect your api/index.js to the database.
+
+3. FBR API Compliance & Security
+Follow the strict technical requirements from the PRAL/FBR manual.
+
+Authentication: Implement the Bearer Token header strictly (Authorization: Bearer [token]).
+
+Data Validation: Before calling the FBR API, your code must check:
+
+sellerNTNCNIC length (7 or 13 digits).
+
+invoiceDate format (YYYY-MM-DD).
+
+Item details (hsCode, rate, uoM) against the FBR reference tables.
+
+Environment Handling: Use a toggle in your code to switch between the Sandbox URL (for testing) and Production URL based on the environment variable.
+
+4. Handling Static IP (Whitelisting)
+FBR requires your server’s IP to be whitelisted in the IRIS portal.
+
+The Issue: Vercel IPs change constantly and cannot be whitelisted.
+
+The Solution: Use a Static IP Proxy (like QuotaGuard or Fixie).
+
+Implementation: Configure your fetch or axios calls to route through the proxy URL. Give the two resulting static IPs to the client to add to their FBR profile.
+
+5. Secure Configuration (Environment Variables)
+Never hardcode sensitive information.
+
+Vercel Dashboard: Move everything from your .env to the Vercel "Environment Variables" settings.
+
+Variables to include:
+
+FBR_API_TOKEN
+
+DATABASE_URL
+
+PROXY_URL (for Static IP)
+
+EMAIL_USER & EMAIL_PASS (for notifications)
+
+Client Security: Ensure the admin-login.html uses a password that is also stored as an environment variable, not hardcoded in the HTML/JS.
+
+6. Admin & Client Dashboard Updates
+Update your frontend files (admin.html and app.js) to reflect the new architecture.
+
+Dynamic Loading: Change admin.html to fetch data from your new /api/admin/stats endpoint instead of reading a local JSON file.
+
+Real-time Logs: Ensure the client can see a list of "Recent Activities" (e.g., "Invoice #123 submitted successfully at 2:00 PM").
+
+7. Handover & Deployment Process
+Follow these steps for a professional delivery:
+
+Private Repository: Push the final code to a private GitHub repo owned by the client.
+
+Vercel Connection: Connect the repo to Vercel and set up the Environment Variables.
+
+Domain Mapping: Map the client’s custom domain (e.g., portal.clientbusiness.com) to the Vercel deployment.
+
+Ownership Transfer: Use the "Transfer Project" setting in Vercel to move the project to the client’s Vercel Team.
+
+Documentation: Provide a 1-page "Operator Manual" explaining:
+
+How to update the FBR token (every 5 years).
+
+How to access the Admin panel.
+
+The whitelisted static IPs for their FBR records.

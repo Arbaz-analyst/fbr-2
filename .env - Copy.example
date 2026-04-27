@@ -1,0 +1,6 @@
+EMAIL_USER=your.email@gmail.com
+EMAIL_PASS=your-app-password
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=465
+SMTP_SECURE=true
+EMAIL_FROM=your.email@gmail.com

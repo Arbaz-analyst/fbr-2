@@ -1,0 +1,18 @@
+{
+  "users": [
+    {
+      "id": "a7165745-cd5b-4186-bc4c-c103ab11f688",
+      "tokenHash": "test-hash",
+      "ntnCnic": "1234567890123",
+      "name": "Test User",
+      "firstLogin": "2026-04-27T12:31:32.885Z",
+      "lastLogin": "2026-04-27T12:31:32.887Z",
+      "loginCount": 1,
+      "isActive": true,
+      "createdAt": "2026-04-27T12:31:32.887Z"
+    }
+  ],
+  "sessions": [],
+  "invoices": [],
+  "apiLogs": []
+}
